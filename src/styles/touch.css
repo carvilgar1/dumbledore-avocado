@@ -1,0 +1,223 @@
+/* Phones and tablets: finger-sized targets and layouts that fit one thumb. */
+
+@media (pointer: coarse) {
+  :root {
+    --control-height: 44px;
+  }
+
+  .button--small,
+  .select--compact {
+    height: 40px;
+  }
+
+  .icon-button--small,
+  .toast .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .split-button__main,
+  .split-button__quick {
+    height: 40px;
+  }
+
+  .split-button__main {
+    min-width: 84px;
+  }
+
+  .split-button__quick {
+    padding: 0 12px 0 10px;
+  }
+
+  .topbar__command {
+    height: 40px;
+  }
+
+  .menu__item,
+  .palette__item {
+    padding: 12px var(--space-3);
+  }
+
+  .segmented__option span {
+    padding: 8px 6px;
+  }
+
+  .pagination__page {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .entry__name {
+    min-height: 32px;
+  }
+
+  .link-button {
+    padding: 6px 0;
+  }
+
+  .roster__item {
+    padding: 10px var(--space-3);
+  }
+
+  input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Tablets keep the level columns, with steppers big enough for a finger. */
+@media (pointer: coarse) and (min-width: 561px) {
+  .ledger__stepper .icon-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .ledger[data-editing] .ledger__level {
+    width: 74px;
+  }
+}
+
+/* Phones: one row per spell level, pips run left to right. Editing adds − count + to the same row. */
+@media (max-width: 560px) {
+  .ledger__levels {
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+  }
+
+  .ledger__level {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas: 'number pips count';
+    align-items: center;
+    gap: var(--space-3);
+    width: auto;
+    padding: 6px var(--space-1);
+    border: 0;
+    border-bottom: 1px dashed var(--rule-strong);
+    border-radius: 0;
+    background: none;
+  }
+
+  .ledger[data-editing] .ledger__level {
+    grid-template-columns: 36px minmax(0, 1fr) 48px 48px 48px;
+    grid-template-areas: 'number pips minus count plus';
+    gap: var(--space-2);
+    width: auto;
+  }
+
+  .ledger__number {
+    grid-area: number;
+  }
+
+  .ledger__pips {
+    grid-area: pips;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    max-height: none;
+  }
+
+  .ledger__count {
+    grid-area: count;
+    font-size: var(--text-sm);
+    font-variant-numeric: lining-nums tabular-nums;
+    text-align: right;
+  }
+
+  .ledger[data-editing] .ledger__count {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .ledger[data-editing] .ledger__header {
+    position: sticky;
+    top: var(--topbar-height);
+    z-index: 5;
+    padding: var(--space-2) 0;
+    background: var(--paper);
+  }
+
+  .ledger[data-editing] .ledger__stepper {
+    display: contents;
+  }
+
+  .ledger[data-editing] .ledger__stepper .icon-button {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-md);
+    background: var(--accent-wash);
+    color: var(--accent);
+  }
+
+  .ledger[data-editing] .ledger__stepper .icon-button:disabled {
+    border-color: var(--rule);
+    background: none;
+    color: var(--ink-faint);
+  }
+
+  .ledger[data-editing] .ledger__stepper .icon {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2.4;
+  }
+
+  .ledger[data-editing] .ledger__stepper .icon-button:first-child {
+    grid-area: minus;
+  }
+
+  .ledger[data-editing] .ledger__stepper .icon-button:last-child {
+    grid-area: plus;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar__brand {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .character__actions {
+    width: 100%;
+  }
+
+  .character__actions .button {
+    flex: 1 1 auto;
+  }
+
+  /* Actions drop under the spell text instead of squeezing it. */
+  .entry {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .entry__text {
+    flex: 1 1 200px;
+  }
+
+  .entry__actions {
+    margin-left: auto;
+  }
+
+  /* Dialogs become bottom sheets: closer to the thumb, full width buttons. */
+  .overlay--dialog {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal--dialog {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+
+  .modal__actions .button {
+    flex: 1;
+  }
+}

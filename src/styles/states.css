@@ -1,0 +1,303 @@
+/* Spent and read-only states, split buttons and the character form row. */
+
+.split-button {
+  display: inline-flex;
+  border-radius: var(--radius-md);
+}
+
+.split-button__main,
+.split-button__quick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  border: 1px solid var(--accent-line);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+/* Row actions stay tonal so a long list doesn't turn into a wall of accent; they fill on hover. */
+.split-button__quick {
+  padding: 0 10px 0 8px;
+  border-color: var(--rule-strong);
+  border-right: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.split-button__quick .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.split-button__main {
+  min-width: 76px;
+  padding: 0 var(--space-3);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.split-button[data-single] .split-button__main {
+  border-radius: var(--radius-md);
+}
+
+.split-button__main:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.split-button__quick:hover:not(:disabled) {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.split-button__main:disabled,
+.split-button__quick:disabled {
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+/* Depleted levels and spent spells read as "off" at a glance. */
+
+.ledger__level[data-depleted] {
+  border-color: var(--danger-line);
+  background: rgb(var(--danger-rgb) / 8%);
+}
+
+.ledger__level[data-depleted] .ledger__number,
+.ledger__level[data-depleted] .ledger__count {
+  color: var(--danger);
+}
+
+.ledger__level[data-depleted] .pip {
+  border-color: rgb(var(--danger-rgb) / 45%);
+}
+
+.ledger__total[data-depleted],
+.ledger__total[data-depleted] strong {
+  color: var(--danger);
+}
+
+.level-group[data-depleted] .level-group__header {
+  border-bottom-color: var(--danger-line);
+}
+
+.level-group[data-depleted] .level-group__slots {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--danger-wash);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* The strike is a drawn line so it can sweep across a whole depleted level, row after row. */
+.entry__name {
+  background-image: linear-gradient(var(--strike-color, var(--danger)), var(--strike-color, var(--danger)));
+  background-position: 0 58%;
+  background-repeat: no-repeat;
+  background-size: 0 2px;
+  transition:
+    background-size 280ms ease,
+    color 280ms ease;
+}
+
+.entry[data-spent] .entry__name,
+.level-group[data-depleted] .entry__name {
+  background-size: 100% 2px;
+  color: var(--ink-faint);
+}
+
+.level-group[data-depleted] .entry__name {
+  transition-delay: calc(var(--entry-index, 0) * 90ms);
+}
+
+.entry[data-spent] .entry__summary,
+.entry[data-spent] .entry__metamagic,
+.level-group[data-depleted] .entry__summary,
+.level-group[data-depleted] .entry__metamagic {
+  opacity: 0.5;
+  transition: opacity 280ms ease calc(var(--entry-index, 0) * 90ms);
+}
+
+.roster__slots[data-depleted] {
+  color: var(--danger);
+}
+
+.roster__slots[data-depleted] .roster__bar {
+  background: rgb(var(--danger-rgb) / 25%);
+}
+
+/* Active vs viewed character */
+
+.roster__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--space-2);
+}
+
+.roster__active {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.roster__active .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.roster__item[aria-current='true']:not([data-active]) {
+  box-shadow:
+    inset 3px 0 0 var(--ink-faint),
+    0 0 0 1px var(--rule);
+}
+
+.readonly-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-md);
+  background: var(--sheet);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.readonly-banner p {
+  flex: 1 1 240px;
+}
+
+.spellbook__main[data-readonly] .ledger,
+.spellbook__main[data-readonly] .spell-list {
+  opacity: 0.85;
+}
+
+.field-row {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.field-row .field {
+  flex: 1;
+}
+
+.field-row .field--narrow {
+  flex: 0 0 96px;
+}
+
+/* Level sections: add-to-level action and the empty line for levels with slots but no spells */
+
+.level-group__header {
+  align-items: center;
+}
+
+.level-group__add {
+  margin: -4px 0;
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+}
+
+.level-group__add:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.level-group__empty {
+  padding: var(--space-3) 0;
+  border-bottom: 1px dashed var(--rule-strong);
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.sheet__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.tag--removable {
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.tag--removable:hover {
+  border-color: var(--accent);
+}
+
+/* Roster selection mode */
+
+.roster__check {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--sheet-raised);
+  color: var(--accent-ink);
+}
+
+.roster__check .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+.roster__item[aria-pressed='true'] {
+  background: var(--accent-wash);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.roster__item[aria-pressed='true'] .roster__check {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.roster__selection {
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.roster__selected {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.roster__selection-actions {
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--space-2);
+}
+
+.roster__selection-actions .button {
+  flex: 1;
+}

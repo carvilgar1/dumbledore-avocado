@@ -1,0 +1,153 @@
+:root {
+  --font-ui: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --control-height: 36px;
+  --topbar-height: 52px;
+
+  --paper: #e7eaf0;
+  --sheet: #f2f4f8;
+  --sheet-raised: #ffffff;
+  --ink: #1b2030;
+  --ink-soft: #565d72;
+  --ink-faint: #858b9e;
+  --rule: #d3d8e2;
+  --rule-strong: #aeb5c4;
+  --accent: #9c5b12;
+  --accent-rgb: 156 91 18;
+  --accent-ink: #ffffff;
+  --danger: #a8322d;
+  --danger-rgb: 168 50 45;
+  --overlay: rgba(20, 24, 36, 0.38);
+  --shadow: 0 1px 2px rgba(20, 24, 36, 0.06), 0 12px 32px rgba(20, 24, 36, 0.14);
+  --school-s: 52%;
+  --school-l: 40%;
+
+  color-scheme: light;
+}
+
+:root[data-palette='ocean'] {
+  --accent: #1f5f9e;
+  --accent-rgb: 31 95 158;
+}
+
+:root[data-palette='forest'] {
+  --accent: #2b6b49;
+  --accent-rgb: 43 107 73;
+}
+
+:root[data-palette='matrix'] {
+  --accent: #157a45;
+  --accent-rgb: 21 122 69;
+  --font-ui: var(--font-mono);
+  --font-display: var(--font-mono);
+}
+
+:root[data-theme='dark'] {
+  --paper: #10131c;
+  --sheet: #161a25;
+  --sheet-raised: #1d2230;
+  --ink: #e3e6ee;
+  --ink-soft: #a0a7b9;
+  --ink-faint: #6f778c;
+  --rule: #272d3e;
+  --rule-strong: #3b4359;
+  --accent: #e2a84b;
+  --accent-rgb: 226 168 75;
+  --accent-ink: #10131c;
+  --danger: #f07a72;
+  --danger-rgb: 240 122 114;
+  --overlay: rgba(4, 6, 12, 0.6);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --school-s: 62%;
+  --school-l: 68%;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='dark'][data-palette='ocean'] {
+  --accent: #7db0ec;
+  --accent-rgb: 125 176 236;
+}
+
+:root[data-theme='dark'][data-palette='forest'] {
+  --accent: #72c497;
+  --accent-rgb: 114 196 151;
+}
+
+:root[data-theme='dark'][data-palette='matrix'] {
+  --accent: #44e08a;
+  --accent-rgb: 68 224 138;
+}
+
+/* rgb(channels / alpha) instead of color-mix() keeps tints working on older phone browsers. */
+:root {
+  --accent-wash: rgb(var(--accent-rgb) / 12%);
+  --accent-line: rgb(var(--accent-rgb) / 45%);
+  --danger-wash: rgb(var(--danger-rgb) / 12%);
+  --danger-line: rgb(var(--danger-rgb) / 55%);
+  --press-shade: inset 0 0 0 999px rgb(0 0 0 / 12%);
+}
+
+/* Each school of magic gets its own hue; used for the row rule and the detail header. */
+[data-school] {
+  --school-h: 0;
+  --school-color: hsl(var(--school-h) var(--school-s) var(--school-l));
+}
+
+[data-school='abjuration'] {
+  --school-h: 212;
+}
+
+[data-school='conjuration'] {
+  --school-h: 178;
+}
+
+[data-school='divination'] {
+  --school-h: 44;
+}
+
+[data-school='enchantment'] {
+  --school-h: 318;
+}
+
+[data-school='evocation'] {
+  --school-h: 8;
+}
+
+[data-school='illusion'] {
+  --school-h: 262;
+}
+
+[data-school='necromancy'] {
+  --school-h: 88;
+}
+
+[data-school='transmutation'] {
+  --school-h: 132;
+}
+
+[data-school='universal'],
+[data-school='other'] {
+  --school-color: var(--ink-faint);
+}

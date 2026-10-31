@@ -1,0 +1,55 @@
+/* Tabletop touches: a d20 brand mark, die-face spell levels and the tapered rule from RPG stat blocks. */
+
+.topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.topbar__brand .icon {
+  color: var(--accent);
+}
+
+/* Each spell level in the ledger sits on a d20 face. */
+.ledger__number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  -webkit-clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-size: var(--text-lg);
+  font-variant-numeric: lining-nums;
+}
+
+.ledger__level[data-depleted] .ledger__number {
+  background: var(--danger-wash);
+}
+
+/* Tapered rule: thick at the left edge, fading to a point, like a printed stat block. */
+.character {
+  position: relative;
+  border-bottom: 0;
+}
+
+.character::after,
+.modal--dialog > .modal__title::after,
+.modal--dialog .form > .modal__title::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  -webkit-clip-path: polygon(0 0, 100% 50%, 0 100%);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.modal--dialog > .modal__title,
+.modal--dialog .form > .modal__title {
+  position: relative;
+  padding-bottom: var(--space-3);
+}
