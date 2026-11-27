@@ -320,6 +320,13 @@
   list-style: disc;
 }
 
+/* Inline references to other spells: same typography as the surrounding text, accent colour like other links. */
+.spell-reference {
+  font: inherit;
+  color: var(--accent);
+  text-align: inherit;
+}
+
 .table-wrap {
   overflow-x: auto;
 }

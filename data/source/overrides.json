@@ -1,0 +1,17 @@
+{
+  "textFixes": [
+    ["\\bdispar magia\\b", "disipar magia"]
+  ],
+  "records": {
+    "duelward": {
+      "stats": {
+        "Components": "V, S, M"
+      }
+    },
+    "orb-of-sound": {
+      "stats": {
+        "Components": "V, S"
+      }
+    }
+  }
+}

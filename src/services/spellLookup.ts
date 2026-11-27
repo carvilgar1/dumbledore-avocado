@@ -13,7 +13,6 @@ export function buildSummaryLookup(spells: SpellViewModel[]): Map<string, string
     }
 
     lookup.set(spell.id, summary)
-
     const normalizedName = normalizeLooseText(spell.name)
     if (normalizedName && !lookup.has(normalizedName)) {
       lookup.set(normalizedName, summary)
@@ -32,4 +31,8 @@ export function findSpellForEntry(spells: SpellViewModel[], entry: SpellReferenc
     spells.find((spell) => spell.id === entry.spellId) ??
     spells.find((spell) => normalizeLooseText(spell.name) === normalizeLooseText(entry.name))
   )
+}
+
+export function spellMatchesId(spell: SpellViewModel, spellId: string): boolean {
+  return spell.id === spellId
 }

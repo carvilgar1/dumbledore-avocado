@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '../../i18n/I18nContext'
-import { schoolKey } from '../../services/spellContent'
 import type { SpellViewModel } from '../../types/spell'
 
 type SpellListProps = {
@@ -22,14 +21,14 @@ export function SpellList({ spells, emptyMessage, onOpenSpell, renderMeta, rende
   return (
     <ul className="spell-list-rows">
       {spells.map((spell) => (
-        <li key={spell.id || spell.name} className="spell-item" data-school={schoolKey(spell.schoolBase)}>
+        <li key={spell.id || spell.name} className="spell-item" data-school={spell.schoolKey}>
           <button type="button" className="spell-item__main" onClick={() => onOpenSpell(spell.id)}>
             <span className="spell-item__title">
               <strong>{spell.name}</strong>
               <span className="spell-item__meta">{renderMeta(spell)}</span>
             </span>
             <span className="spell-item__line">
-              <span className="spell-item__school">{spell.schoolBase || text.unknown}</span>
+              <span className="spell-item__school">{spell.school || text.unknown}</span>
               <span className="spell-item__summary">{spell.summary || text.noSummary}</span>
             </span>
           </button>

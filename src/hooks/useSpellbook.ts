@@ -19,14 +19,19 @@ import {
   restProfile,
   updateProfileDetails,
 } from '../services/spellbookProfile'
+import { migrateStoreAliases } from '../services/spellbookMigration'
 import { downloadProfiles, loadStore, mergeStores, readStoreFromFile, saveStore } from '../services/spellbookStore'
 import type { SpellViewModel } from '../types/spell'
 import type { AppliedMetamagic, CastingMode, ProfileDetails, SpellbookProfile, SpellbookStore } from '../types/spellbook'
 import type { Notify } from '../types/ui'
 
-export function useSpellbook(notify: Notify) {
+export function useSpellbook(notify: Notify, spellAliases: ReadonlyMap<string, string>) {
   const { text } = useI18n()
-  const [store, setStore] = useState<SpellbookStore>(() => loadStore(text.characterDefaultName))
+  const [rawStore, setStore] = useState<SpellbookStore>(() => loadStore(text.characterDefaultName))
+
+  // Books saved with Spanish slugs are rewritten as soon as the alias map is available;
+  // the migrated store is what the UI reads and what gets persisted.
+  const store = useMemo(() => migrateStoreAliases(rawStore, spellAliases), [rawStore, spellAliases])
 
   useEffect(() => {
     saveStore(store)
@@ -214,7 +219,7 @@ export function useSpellbook(notify: Notify) {
 
     importFile: async (file: File) => {
       try {
-        const imported = await readStoreFromFile(file, text)
+        const imported = migrateStoreAliases(await readStoreFromFile(file, text), spellAliases)
         setStore((current) => mergeStores(current, imported))
         notify(text.importedToast(imported.profiles.length))
       } catch (error) {

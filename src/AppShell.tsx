@@ -33,7 +33,17 @@ export function AppShell() {
   const { spells, loading, loadError } = useSpells()
   const filterOptions = useSpellFilterOptions(spells)
   const catalogSearch = useSpellSearch(spells, CATALOG_PAGE_SIZE)
-  const spellbook = useSpellbook(notify)
+  // Spanish slugs stored in old spellbooks map to the canonical id used everywhere now.
+  const spellAliases = useMemo(() => {
+    const aliases = new Map<string, string>()
+    spells.forEach((spell) => {
+      if (spell.alias) {
+        aliases.set(spell.alias, spell.id)
+      }
+    })
+    return aliases
+  }, [spells])
+  const spellbook = useSpellbook(notify, spellAliases)
   const { activeProfile } = spellbook
 
   const [viewerMode, setViewerMode] = useState<SpellbookViewerMode | null>(null)
@@ -55,12 +65,19 @@ export function AppShell() {
   )
   const addSpellsSearch = useSpellSearch(viewerSpells, ADD_SPELLS_PAGE_SIZE)
 
-  const [selectedSpellId, setSelectedSpellId] = useState('')
+  // Stack of open spell details: following a reference pushes on top; closing it reveals the previous spell.
+  const [spellStack, setSpellStack] = useState<string[]>([])
   const [isCommandCenterOpen, setIsCommandCenterOpen] = useState(false)
   const [dialogs, setDialogs] = useState<SpellbookDialog[]>([])
   const catalogSearchRef = useRef<HTMLInputElement>(null)
 
+  const selectedSpellId = spellStack[spellStack.length - 1] ?? ''
   const selectedSpell = useMemo(() => spells.find((spell) => spell.id === selectedSpellId) ?? null, [spells, selectedSpellId])
+  const openSpell = useCallback(
+    (spellId: string) => setSpellStack((current) => (current[current.length - 1] === spellId ? current : [...current, spellId])),
+    [],
+  )
+  const closeSpell = useCallback(() => setSpellStack((current) => current.slice(0, -1)), [])
   const openDialog = useCallback((dialog: SpellbookDialog) => setDialogs((current) => [...current, dialog]), [])
   const closeDialog = useCallback(() => setDialogs((current) => current.slice(0, -1)), [])
   const isAnyModalOpen = isCommandCenterOpen || viewerMode != null || dialogs.length > 0 || selectedSpell != null
@@ -107,8 +124,8 @@ export function AppShell() {
       notify(text.randomSpellEmpty, 'error')
       return
     }
-    setSelectedSpellId(pool[Math.floor(Math.random() * pool.length)].id)
-  }, [addSpellsSearch.filtered, appView, catalogSearch.filtered, notify, spells, text.randomSpellEmpty])
+    openSpell(pool[Math.floor(Math.random() * pool.length)].id)
+  }, [addSpellsSearch.filtered, appView, catalogSearch.filtered, notify, openSpell, spells, text.randomSpellEmpty])
 
   const focusSearch = useCallback(() => {
     if (appView === 'catalog') {
@@ -165,7 +182,7 @@ export function AppShell() {
             loading={loading}
             loadError={loadError}
             searchInputRef={catalogSearchRef}
-            onOpenSpell={setSelectedSpellId}
+            onOpenSpell={openSpell}
           />
         ) : (
           <SpellbookView
@@ -174,7 +191,7 @@ export function AppShell() {
             openDialog={openDialog}
             onOpenBook={openBook}
             onOpenLevel={openLevel}
-            onOpenSpell={setSelectedSpellId}
+            onOpenSpell={openSpell}
             notify={notify}
           />
         )}
@@ -188,7 +205,7 @@ export function AppShell() {
           onClearLevel={() => setViewerLevel(null)}
           search={addSpellsSearch}
           options={filterOptions}
-          onOpenSpell={setSelectedSpellId}
+          onOpenSpell={openSpell}
           onLearn={learnSpell}
           onForget={spellbook.forget}
           onPrepare={(bookEntryId) => spellbook.prepare(bookEntryId, [])}
@@ -200,7 +217,12 @@ export function AppShell() {
       ) : null}
 
       {selectedSpell ? (
-        <SpellDetailDrawer spell={selectedSpell} onClose={() => setSelectedSpellId('')} />
+        <SpellDetailDrawer
+          key={`${selectedSpell.id}-${spellStack.length}`}
+          spell={selectedSpell}
+          onOpenSpell={openSpell}
+          onClose={closeSpell}
+        />
       ) : null}
 
       <SpellbookDialogs dialogs={dialogs} spellbook={spellbook} openDialog={openDialog} closeDialog={closeDialog} />

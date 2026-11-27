@@ -1,5 +1,4 @@
 import { useI18n } from '../../i18n/I18nContext'
-import { schoolKey } from '../../services/spellContent'
 import type { SpellViewModel } from '../../types/spell'
 import { LevelTags } from './LevelTags'
 
@@ -24,15 +23,15 @@ export function SpellTable({ spells, emptyMessage, onOpenSpell }: SpellTableProp
       {spells.length > 0 ? (
         <ul className="spell-table__body">
           {spells.map((spell) => (
-            <li key={spell.id || spell.name} className="spell-row" data-school={schoolKey(spell.schoolBase)}>
+            <li key={spell.id || spell.name} className="spell-row" data-school={spell.schoolKey}>
               <button type="button" className="spell-row__main" onClick={() => onOpenSpell(spell.id)}>
                 <span className="spell-row__name">
                   <strong>{spell.name}</strong>
                   <small>{spell.source}</small>
                 </span>
-                <span className="spell-row__school">{spell.schoolBase || '—'}</span>
+                <span className="spell-row__school">{spell.school || '—'}</span>
                 <span className="spell-row__levels">
-                  <LevelTags classLevels={spell.classLevels} />
+                  <LevelTags tags={spell.levelTags} />
                 </span>
                 <span className="spell-row__summary">{spell.summary || text.noSummary}</span>
               </button>

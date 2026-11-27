@@ -1,48 +1,56 @@
 import { useRef } from 'react'
 import { useI18n } from '../../i18n/I18nContext'
-import { extractDescriptorsFromSchool, orderedStats, schoolKey } from '../../services/spellContent'
 import type { SpellViewModel } from '../../types/spell'
 import { Icon } from '../common/Icon'
 import { ModalShell } from '../common/ModalShell'
 import { LevelTags } from './LevelTags'
 import { SpellDescription } from './SpellDescription'
+import { SpellSegments } from './SpellSegments'
 
 type SpellDetailDrawerProps = {
   spell: SpellViewModel
+  onOpenSpell: (spellId: string) => void
   onClose: () => void
 }
 
-export function SpellDetailDrawer({ spell, onClose }: SpellDetailDrawerProps) {
+export function SpellDetailDrawer({ spell, onOpenSpell, onClose }: SpellDetailDrawerProps) {
   const { text } = useI18n()
   const closeRef = useRef<HTMLButtonElement>(null)
-  const descriptors = extractDescriptorsFromSchool(spell.school)
 
   return (
     <ModalShell variant="drawer" label={spell.name} onClose={onClose} initialFocusRef={closeRef} className="spell-detail">
-      <header className="spell-detail__header" data-school={schoolKey(spell.schoolBase)}>
+      <header className="spell-detail__header" data-school={spell.schoolKey}>
         <div className="spell-detail__topline">
-          <span className="spell-detail__school">{spell.school || spell.schoolBase || text.unknown}</span>
+          <span className="spell-detail__school">{spell.school || text.unknown}</span>
           <button ref={closeRef} type="button" className="icon-button" onClick={onClose} aria-label={text.closeDetail}>
             <Icon name="close" />
           </button>
         </div>
         <h2 className="spell-detail__name">{spell.name}</h2>
-        <p className="spell-detail__summary">{spell.summary || text.noSummary}</p>
+        <p className="spell-detail__summary">
+          {spell.summary ? (
+            <SpellSegments segments={spell.summarySegments} onOpenSpell={onOpenSpell} />
+          ) : (
+            text.noSummary
+          )}
+        </p>
         <div className="spell-detail__tags">
-          <LevelTags classLevels={spell.classLevels} />
+          <LevelTags tags={spell.levelTags} />
         </div>
       </header>
 
       <dl className="spell-detail__stats">
-        {orderedStats(spell.stats).map(([key, value]) => (
-          <div key={key}>
-            <dt>{key}</dt>
-            <dd>{value}</dd>
+        {spell.stats.map((stat) => (
+          <div key={stat.key}>
+            <dt>{(text.statLabels as Record<string, string>)[stat.key] ?? stat.key}</dt>
+            <dd>
+              <SpellSegments segments={stat.segments} onOpenSpell={onOpenSpell} />
+            </dd>
           </div>
         ))}
         <div>
           <dt>{text.descriptors}</dt>
-          <dd>{descriptors.length > 0 ? descriptors.join(', ') : text.none}</dd>
+          <dd>{spell.descriptors.length > 0 ? spell.descriptors.join(', ') : text.none}</dd>
         </div>
         <div>
           <dt>{text.source}</dt>
@@ -50,7 +58,7 @@ export function SpellDetailDrawer({ spell, onClose }: SpellDetailDrawerProps) {
         </div>
       </dl>
 
-      <SpellDescription content={spell.content} />
+      <SpellDescription content={spell.content} onOpenSpell={onOpenSpell} />
     </ModalShell>
   )
 }

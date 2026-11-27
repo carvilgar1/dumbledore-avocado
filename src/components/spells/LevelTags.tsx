@@ -1,12 +1,17 @@
-import { buildLevelClassTags } from '../../services/spellClassification'
-import type { ClassLevel } from '../../types/spell'
+import { levelTagLabel } from '../../constants/taxonomy'
+import { useI18n } from '../../i18n/I18nContext'
+import type { SpellLevelTag } from '../../types/spell'
 
-export function LevelTags({ classLevels }: { classLevels: ClassLevel[] }) {
+// Tags carry canonical ids; the label is resolved here with the selected locale, so the
+// same spell shows "Sor/Wiz 3" or "Hcr/Mag 3" without reloading the dataset.
+export function LevelTags({ tags }: { tags: SpellLevelTag[] }) {
+  const { language } = useI18n()
+
   return (
     <>
-      {buildLevelClassTags(classLevels).map((tag) => (
+      {tags.map((tag) => (
         <span key={tag.key} className="level-tag">
-          {tag.label}
+          {levelTagLabel(tag, language)}
         </span>
       ))}
     </>

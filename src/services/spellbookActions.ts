@@ -13,7 +13,9 @@ import { metamagicCost } from './metamagic'
 import { getRemainingSlots, getSlotStatus, isValidLevel, slotKey } from './spellbookProfile'
 
 export function isInBook(profile: SpellbookProfile, spellId: string, level?: number): boolean {
-  return profile.bookSpells.some((entry) => entry.spellId === spellId && (level == null || entry.level === level))
+  return profile.bookSpells.some(
+    (entry) => entry.spellId === spellId && (level == null || entry.level === level),
+  )
 }
 
 export function addToBook(profile: SpellbookProfile, spell: SpellViewModel, level: number): SpellbookProfile {

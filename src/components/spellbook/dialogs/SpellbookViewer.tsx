@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import type { SpellSearch } from '../../../hooks/useSpellSearch'
 import { useI18n } from '../../../i18n/I18nContext'
+import { spellMatchesId } from '../../../services/spellLookup'
 import type { SpellFilterOptions, SpellViewModel } from '../../../types/spell'
 import type { BookEntry, SpellbookProfile } from '../../../types/spellbook'
 import { Icon } from '../../common/Icon'
@@ -51,12 +52,9 @@ export function SpellbookViewer({
   const isLearning = mode === 'learn'
   const title = isLearning ? text.learnTitle(profile.name) : text.bookViewerTitle(profile.name)
 
-  const entryBySpell = useMemo(() => {
-    const entries = new Map<string, BookEntry>()
-    ;[...profile.bookSpells]
-      .sort((a, b) => b.level - a.level)
-      .forEach((entry) => entries.set(entry.spellId, entry))
-    return entries
+  const entryForSpell = useMemo(() => {
+    const entries = [...profile.bookSpells].sort((a, b) => b.level - a.level)
+    return (spell: SpellViewModel) => entries.find((entry) => spellMatchesId(spell, entry.spellId))
   }, [profile.bookSpells])
 
   const copiesOf = (entryId: string) => profile.preparedSpells.filter((item) => item.bookEntryId === entryId).length
@@ -70,11 +68,11 @@ export function SpellbookViewer({
           : text.noMatches
 
   const renderMeta = (spell: SpellViewModel) => {
-    const entry = entryBySpell.get(spell.id)
+    const entry = entryForSpell(spell)
     if (isLearning) {
       return (
         <>
-          <LevelTags classLevels={spell.classLevels} />
+          <LevelTags tags={spell.levelTags} />
           {entry ? <span className="tag tag--accent">{text.learnedAt([entry.level])}</span> : null}
         </>
       )
@@ -138,7 +136,7 @@ export function SpellbookViewer({
   }
 
   const renderActions = (spell: SpellViewModel) => {
-    const entry = entryBySpell.get(spell.id)
+    const entry = entryForSpell(spell)
     if (!isLearning) {
       return entry ? renderBookActions(entry) : null
     }

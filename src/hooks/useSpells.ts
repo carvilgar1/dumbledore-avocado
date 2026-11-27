@@ -1,57 +1,45 @@
-import { useEffect, useState } from 'react'
-import { SPELLS_URL, STORAGE_KEYS, UI_LANGUAGES } from '../constants/config'
-import { getUiText } from '../i18n'
-import { normalizeSpell } from '../services/spellNormalizer'
-import type { SpellRecord, SpellViewModel } from '../types/spell'
-import { readStoredChoice } from '../utils/storage'
+import { useEffect, useReducer, useState } from 'react'
+import { useI18n } from '../i18n/I18nContext'
+import { loadSpellDataset, peekSpellDataset } from '../services/spellDataset'
+import type { UiLanguage } from '../types/ui'
 
-async function fetchSpells(invalidFormatMessage: string): Promise<SpellViewModel[]> {
-  const response = await fetch(SPELLS_URL)
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`)
-  }
-
-  const data = (await response.json()) as unknown
-  if (!Array.isArray(data)) {
-    throw new Error(invalidFormatMessage)
-  }
-
-  return (data as SpellRecord[])
-    .map(normalizeSpell)
-    .filter((spell): spell is SpellViewModel => spell != null)
-    .sort((a, b) => a.name.localeCompare(b.name))
+type LoadError = {
+  language: UiLanguage
+  message: string
 }
 
 export function useSpells() {
-  const [spells, setSpells] = useState<SpellViewModel[]>([])
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState('')
+  const { language, text } = useI18n()
+  const [loadError, setLoadError] = useState<LoadError | null>(null)
+  const [, rerender] = useReducer((value: number) => value + 1, 0)
 
   useEffect(() => {
-    let isMounted = true
-    const text = getUiText(readStoredChoice(STORAGE_KEYS.language, UI_LANGUAGES, 'es'))
+    let active = true
 
-    fetchSpells(text.invalidSpellsFileFormat)
-      .then((loaded) => {
-        if (isMounted) {
-          setSpells(loaded)
+    loadSpellDataset(language, text.invalidSpellsFileFormat)
+      .then(() => {
+        if (active) {
+          rerender()
         }
       })
-      .catch((error) => {
-        if (isMounted) {
-          setLoadError(text.spellsLoadError(String(error)))
-        }
-      })
-      .finally(() => {
-        if (isMounted) {
-          setLoading(false)
+      .catch((cause: unknown) => {
+        if (active) {
+          setLoadError({ language, message: text.spellsLoadError(String(cause)) })
+          rerender()
         }
       })
 
     return () => {
-      isMounted = false
+      active = false
     }
-  }, [])
+  }, [language, text, rerender])
 
-  return { spells, loading, loadError }
+  // A cached language renders immediately; the first load shows the loading state.
+  const cached = peekSpellDataset(language)
+  const error = loadError?.language === language ? loadError.message : ''
+  return {
+    spells: cached ?? [],
+    loading: cached == null && !error,
+    loadError: cached == null ? error : '',
+  }
 }

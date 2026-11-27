@@ -1,6 +1,10 @@
 import type { AppView, ThemeMode, ThemePalette, UiLanguage } from '../types/ui'
 
-export const SPELLS_URL = '/data/spells.json'
+// Shipped dataset, ready to consume (see docs/plan-spells-data.md for how it was generated).
+// BASE_URL (trailing slash included) keeps the request valid when the app is served from a
+// subpath such as a GitHub Pages project site instead of the domain root.
+export const SPELL_DATASET_URL = (language: UiLanguage) =>
+  `${import.meta.env.BASE_URL}data/dist/spells.full.${language}.json`
 
 export const CATALOG_PAGE_SIZE = 25
 export const ADD_SPELLS_PAGE_SIZE = 25

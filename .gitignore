@@ -15,6 +15,10 @@ node_modules/
 dist/
 dist-ssr/
 
+# The spell dataset is shipped data, not build output.
+!public/data/dist/
+!public/data/dist/**
+
 # Vite & TypeScript cache
 .vite/
 *.tsbuildinfo

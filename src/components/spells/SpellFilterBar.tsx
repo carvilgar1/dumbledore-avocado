@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { RefObject } from 'react'
 import type { SpellSearch } from '../../hooks/useSpellSearch'
 import { useI18n } from '../../i18n/I18nContext'
-import { extractSchoolBase } from '../../services/spellContent'
 import type { QueryTokenKey } from '../../types/query'
 import type { SpellFilterOptions } from '../../types/spell'
 import { Icon } from '../common/Icon'
@@ -46,15 +45,15 @@ export function SpellFilterBar({ search, options, idPrefix, searchInputRef, comp
           <FilterSelect
             label={text.school}
             allLabel={text.allSchools}
-            value={parsedQuery.school ? extractSchoolBase(parsedQuery.school) : ''}
-            options={toOptions(options.schools)}
+            value={parsedQuery.school ?? ''}
+            options={options.schools}
             onChange={setToken('school')}
           />
           <FilterSelect
             label={text.class}
             allLabel={text.allClasses}
             value={parsedQuery.className ?? ''}
-            options={toOptions(options.classes)}
+            options={options.classes}
             onChange={setToken('class')}
           />
           <FilterSelect
